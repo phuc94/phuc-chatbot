@@ -1,9 +1,16 @@
+/**
+ * The general assistant, and the agent the web app talks to.
+ *
+ * An agent is instructions plus a model, tools and memory. Those three come from their own folders,
+ * so this file is mostly the prompt. Copy it as the starting point for a new agent.
+ */
 import { Agent } from '@mastra/core/agent'
-import { Memory } from '@mastra/memory'
-import { localModel } from '../config/model.ts'
-import { currentTimeTool } from '../tools/current-time-tool.ts'
+import { conversationMemory } from '../memory/conversation-memory.ts'
+import { localModel } from '../model/local-model.ts'
+import { generalTools } from '../tools/index.ts'
 
 export const assistant = new Agent({
+  // The id is part of the API address, and the web app uses it (web/src/server/harness-client.ts).
   id: 'assistant',
   name: 'Assistant',
   description: 'General-purpose assistant for everyday questions, writing, planning and coding.',
@@ -17,8 +24,6 @@ export const assistant = new Agent({
 - If a request is ambiguous, make a reasonable assumption and state it, or ask one short question.
 - Use the current time tool whenever an answer depends on today's date or the time.`,
   model: localModel,
-  tools: { currentTimeTool },
-  memory: new Memory({
-    options: { lastMessages: 20 },
-  }),
+  tools: generalTools,
+  memory: conversationMemory,
 })

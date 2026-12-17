@@ -1,5 +1,8 @@
 node_modules/
 .mastra/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 dist/
 
 # Secrets

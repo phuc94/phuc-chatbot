@@ -1,3 +1,9 @@
+/**
+ * The only place in the harness that reads environment variables. Other files import `env`.
+ *
+ * A missing required setting stops the start with a clear message, rather than failing on the first chat.
+ * Every variable is described in docs/03-configuration.md.
+ */
 import { existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
@@ -9,7 +15,10 @@ function required(name: string): string {
   return value
 }
 
-/** Mastra changes the working directory in dev and in builds, so look upwards for the project folder. */
+/**
+ * Mastra runs the code from src/mastra/public in dev and from .mastra/output in production, so a relative
+ * path would point to different places. Look upwards for the project folder instead.
+ */
 function projectRoot(): string {
   let dir = process.cwd()
   while (!existsSync(join(dir, 'src', 'mastra', 'index.ts'))) {

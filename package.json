@@ -8,11 +8,18 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "mastra dev",
-    "build": "mastra build",
-    "start": "mastra start",
-    "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke-test.mjs"
+    "postinstall": "cd web && npm install",
+    "dev": "concurrently --kill-others --names mastra,web --prefix-colors cyan,green npm:dev:mastra npm:dev:web",
+    "dev:mastra": "mastra dev",
+    "dev:web": "npm --prefix web run dev",
+    "build": "mastra build && npm --prefix web run build",
+    "start": "concurrently --kill-others --names mastra,web --prefix-colors cyan,green npm:start:mastra npm:start:web",
+    "start:mastra": "mastra start",
+    "start:web": "npm --prefix web run start",
+    "lint": "npm --prefix web run lint",
+    "typecheck": "tsc --noEmit && npm --prefix web run typecheck",
+    "smoke": "node scripts/smoke-test.mjs",
+    "test:web": "node --env-file=.env scripts/web-test.mjs"
   },
   "dependencies": {
     "@mastra/core": "^1.89.0",
@@ -22,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
     "mastra": "^1.43.0",
     "typescript": "^7.0.2"
   }

@@ -1,70 +1,59 @@
 # phuc-chatbot
 
-A general-assistant chatbot built on [Mastra](https://mastra.ai) and a local LLM served by Strata.
+A private chatbot that runs on your own PC: a web chat, a [Mastra](https://mastra.ai) harness for agents, tools and memory, and a local model served by Strata.
 
 ## Run it
 
-You need Node.js 22.13 or newer (22.22 or newer avoids npm engine warnings) and Strata running with a model loaded.
+You need Node.js 22.13 or newer (22.22 or newer avoids npm warnings), and Strata running with a model loaded.
 
 ```powershell
 npm install
+```
+
+```powershell
 Copy-Item .env.example .env
+```
+
+Open `.env` and set `APP_PASSWORD` and `SESSION_SECRET`. Check that `LLM_BASE_URL` and `LLM_MODEL` match Strata. Then start everything:
+
+```powershell
 npm run dev
 ```
 
-Open http://localhost:4111 for Mastra Studio, where you can chat with the assistant. The API is under `/api`.
+- **Chat:** http://127.0.0.1:3100
+- **Mastra Studio**, for trying agents and tools: http://127.0.0.1:4111
 
-Check that `LLM_BASE_URL` in `.env` matches the port Strata uses, and that `LLM_MODEL` is the id it lists:
+For everyday use, build once and start the faster production version:
 
 ```powershell
-Invoke-RestMethod http://localhost:8080/v1/models
+npm run build
+```
+
+```powershell
+npm run start
 ```
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Dev server with Studio and reload on change |
-| `npm run smoke` | Checks streaming, memory and tool calling against the running server |
-| `npm run typecheck` | Type check |
-| `npm run build` | Production build into `.mastra/output` (stop the dev server first) |
-| `npm run start` | Runs the production build |
+| `npm run dev` | Harness and web app together, reloading on changes |
+| `npm run build` | Production build of both (stop `dev` first) |
+| `npm run start` | Runs the production build of both |
+| `npm run typecheck`, `npm run lint` | Code checks |
+| `npm run smoke` | Tests the running harness |
+| `npm run test:web` | Tests the running web app |
 
-## Settings
+`dev` and `start` also run one part alone, for example `npm run dev:mastra` or `npm run dev:web`.
 
-| Variable | Meaning |
-| --- | --- |
-| `LLM_BASE_URL` | OpenAI-compatible base URL, ending in `/v1` |
-| `LLM_MODEL` | Model id from `/v1/models` |
-| `LLM_API_KEY` | Placeholder unless Strata has a key set |
-| `DATABASE_URL` | Chat history database. Relative paths start at the project folder |
-| `HOST`, `PORT` | Where the server listens. The API has no login, so keep `HOST` at `127.0.0.1` |
+## Guides
 
-## Layout
-
-```
-src/mastra/
-  index.ts     registers agents, storage and server settings
-  agents/      one file per agent
-  tools/       tools that agents can call
-  config/      env.ts (settings) and model.ts (the shared local model)
-scripts/       smoke test
-```
-
-## Add an agent
-
-1. Create `src/mastra/agents/<name>.ts`, using `assistant.ts` as the pattern and `localModel` as the model.
-2. Put its tools in `src/mastra/tools/`.
-3. Add it to `agents` in `src/mastra/index.ts`.
-
-## Call the assistant
-
-```
-POST /api/agents/assistant/stream
-{
-  "messages": [{ "role": "user", "content": "Hello" }],
-  "memory": { "thread": "<conversation id>", "resource": "<user id>" }
-}
-```
-
-Send only the new message. Mastra loads the last 20 messages of the thread. The reply is a server-sent event stream, and the text is in the `text-delta` events.
+1. [Overview](docs/01-overview.md): how the parts fit together, and the folder map
+2. [Request flow](docs/02-request-flow.md): a message from the browser to the model and back
+3. [Configuration](docs/03-configuration.md): every setting in `.env`
+4. [Adding an agent](docs/04-adding-an-agent.md)
+5. [Adding a tool](docs/05-adding-a-tool.md)
+6. [Memory and storage](docs/06-memory-and-storage.md)
+7. [Model provider](docs/07-model-provider.md): how Strata is connected, and switching models
+8. [Web app](docs/08-web-app.md): login, rate limits and interface
+9. [Troubleshooting](docs/09-troubleshooting.md)

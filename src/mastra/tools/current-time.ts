@@ -1,3 +1,9 @@
+/**
+ * Tells the model the current date and time, which it cannot know by itself.
+ *
+ * The model reads `description` and the `.describe()` texts to decide when and how to call a tool,
+ * so they matter as much as the code. Also a good template for a new tool.
+ */
 import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
 
