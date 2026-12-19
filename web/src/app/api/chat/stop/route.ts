@@ -1,5 +1,5 @@
 import { fail, withSession } from '@/server/http'
-import { isThreadId } from '@/shared/ids'
+import { isThreadId } from '@phuc/shared/ids'
 import { stopRun } from '@/server/runs'
 
 export const POST = withSession(async (request) => {

@@ -69,7 +69,7 @@ The model cannot run code. To use a tool, it replies with the tool's name and in
 
 ### 6. The reply streams back
 
-Mastra sends many detailed events. `pump` in `web/src/server/runs.ts` reduces them to the few that the interface needs (`ChatEvent` in `web/src/shared/types.ts`):
+Mastra sends many detailed events. `pump` in `web/src/server/runs.ts` reduces them to the few that the interface needs (`ChatEvent` in `shared/src/types.ts`):
 
 | Event | Meaning |
 | --- | --- |
@@ -82,11 +82,11 @@ Mastra sends many detailed events. `pump` in `web/src/server/runs.ts` reduces th
 
 They travel as one JSON object per line. An empty line goes out every 15 seconds, because Cloudflare closes connections that stay silent.
 
-In the browser, `readEvents` (`web/src/components/chat-api.ts`) reads the lines and `applyEvent` (`use-chats.ts`) adds each one to the reply on screen.
+In the browser, `readEvents` (`shared/src/api.ts`) reads the lines and `applyEvent` (`shared/src/chat-state.ts`) adds each one to the reply on screen. The CLI uses the same two functions.
 
 ### 7. The harness saves the turn
 
-Mastra saves the question, the thinking, the tool calls and the answer to `mastra.db` when the turn ends.
+Mastra saves the question, the thinking, the tool calls and the answer to `mastra_db/mastra.db` when the turn ends.
 
 ## When the connection drops
 

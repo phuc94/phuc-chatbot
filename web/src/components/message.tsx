@@ -1,11 +1,16 @@
-import type { ChatMessage } from '@/shared/types'
+import { toolLabel } from '@phuc/shared/tools'
+import type { ChatMessage } from '@phuc/shared/types'
+import { ApprovalCard } from './approval-card'
 import { Markdown } from './markdown'
 
-const TOOL_LABELS: Record<string, string> = { currentTimeTool: 'Checked the current time' }
+type Props = {
+  message: ChatMessage
+  live: boolean
+  onRetry?: () => void
+  onDecide?: (toolCallId: string, approved: boolean) => void
+}
 
-type Props = { message: ChatMessage; live: boolean; onRetry?: () => void }
-
-export function Message({ message, live, onRetry }: Props) {
+export function Message({ message, live, onRetry, onDecide }: Props) {
   if (message.role === 'user') {
     return (
       <div className="ml-auto max-w-[85%] rounded-2xl bg-raised px-4 py-2.5 leading-relaxed wrap-anywhere whitespace-pre-wrap">
@@ -15,6 +20,7 @@ export function Message({ message, live, onRetry }: Props) {
   }
 
   const waiting = live && !message.text
+  const asked = new Set(message.approvals?.map((approval) => approval.tool))
   return (
     <div className="flex flex-col gap-3">
       {message.reasoning && (
@@ -27,12 +33,21 @@ export function Message({ message, live, onRetry }: Props) {
           </div>
         </details>
       )}
-      {[...new Set(message.tools)].map((tool) => (
-        <p key={tool} className="text-sm text-muted">
-          {TOOL_LABELS[tool] ?? `Used ${tool}`}
+      {/* A tool waiting for approval has its own card, so it gets no line until then. */}
+      {[...new Set(message.tools.filter((tool) => !asked.has(tool)).map(toolLabel))].map((label) => (
+        <p key={label} className="text-sm text-muted">
+          {label}
         </p>
       ))}
-      {waiting && !message.reasoning && <p className="waiting text-sm text-muted">Waiting for the model…</p>}
+      {message.approvals?.map((approval) => (
+        <ApprovalCard
+          key={approval.id}
+          approval={approval}
+          live={live}
+          onDecide={onDecide && ((approved) => onDecide(approval.id, approved))}
+        />
+      ))}
+      {waiting && !message.reasoning && !message.approvals?.some((a) => a.state === 'pending') && <p className="waiting text-sm text-muted">Waiting for the model…</p>}
       {message.text && <Markdown text={message.text} />}
       {message.stopped && <p className="text-sm text-muted">You stopped this reply.</p>}
       {message.error && (

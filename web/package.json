@@ -11,6 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@phuc/shared": "*",
     "@mastra/client-js": "^1.65.0",
     "next": "^16.5.2",
     "react": "^19.3.1",

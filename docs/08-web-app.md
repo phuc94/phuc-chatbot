@@ -1,6 +1,6 @@
 # 8. Web app
 
-The web app is a Next.js project in `web/` with its own `package.json`. Installing in the project folder installs it too.
+The web app is a Next.js project in `web/` with its own `package.json`. It is one of the project's npm workspaces, so `npm install` in the project folder installs it too. Logic it shares with the CLI (types, the API client, chat state, tool labels, Basalt figures) is in `shared/` and imported as `@phuc/shared/...`.
 
 ## Structure
 
@@ -9,7 +9,7 @@ The web app is a Next.js project in `web/` with its own `package.json`. Installi
 | `web/src/app/` | On the server | Pages and API routes |
 | `web/src/components/` | In the browser | The interface |
 | `web/src/server/` | On the server | Login, limits, the link to the harness |
-| `web/src/shared/` | Both | Types and id checks |
+| `shared/src/` (`@phuc/shared`) | Both, and the CLI | Types, id checks, the API client, chat state |
 
 Files in `server/` import `server-only`. The build fails if one of them ends up in browser code.
 
@@ -31,7 +31,7 @@ Files in `server/` import `server-only`. The build fails if one of them ends up 
 | --- | --- |
 | `chat-app.tsx` | The page: puts the pieces below together |
 | `use-chats.ts` | All chat state: list, open chats, sending, stopping, reconnecting |
-| `chat-api.ts` | Requests and reading the stream |
+| `chat-api.ts` | The shared API client, set up for the browser |
 | `sidebar.tsx` | Chat list, new chat, delete, sign out |
 | `message.tsx` | One message, with its Thinking section, tool line and errors |
 | `markdown.tsx` | Formatting, code blocks and the copy button |
@@ -49,6 +49,8 @@ Files in `server/` import `server-only`. The build fails if one of them ends up 
 | `GET /api/threads/<id>/stream` | Follow a reply that is still being written |
 | `POST /api/chat` | Send a message and stream the reply |
 | `POST /api/chat/stop` | Stop the reply |
+| `POST /api/chat/approve` | Allow or decline a file change or command |
+| `POST /api/chat/mode` | Change the permission mode of the reply in progress |
 
 Wrap every new route in `withSession`, as the existing ones are. Login is the only exception.
 

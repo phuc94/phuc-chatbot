@@ -4,7 +4,7 @@
 
 | | File | Now |
 | --- | --- | --- |
-| Storage | `src/mastra/storage/storage.ts` | One local file, `mastra.db` |
+| Storage | `src/mastra/storage/storage.ts` | One local file, `mastra_db/mastra.db` |
 | Memory | `src/mastra/memory/conversation-memory.ts` | The last 20 messages of the current chat |
 
 The model itself remembers nothing. Mastra loads the recent messages from storage and sends them along with each new question.
@@ -28,9 +28,9 @@ Mastra has more kinds of memory, for example [working memory](https://mastra.ai/
 
 ## The database file
 
-`DATABASE_URL` sets the location. Next to `mastra.db` you may see `mastra.db-wal` and `mastra.db-shm`. They belong to the database and can hold the newest messages. Git ignores all three.
+`DATABASE_URL` sets the location, `mastra_db/mastra.db` by default. The `mastra_db` folder is created at start. Next to `mastra.db` you may see `mastra.db-wal` and `mastra.db-shm`. They belong to the database and can hold the newest messages. Git ignores the whole `mastra_db` folder.
 
-**Back up:** stop the servers, then copy every `mastra.db*` file.
+**Back up:** stop the servers, then copy the `mastra_db` folder.
 
 **Start empty:** stop the servers, then move the `mastra.db*` files somewhere else. A new database is created at the next start.
 

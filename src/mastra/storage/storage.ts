@@ -1,5 +1,5 @@
 /**
- * Where conversations are saved: one local SQLite-compatible file, mastra.db by default.
+ * Where conversations are saved: one local SQLite-compatible file, mastra_db/mastra.db by default.
  *
  * Registered in index.ts, and used by every agent's memory.
  */

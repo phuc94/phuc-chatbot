@@ -13,7 +13,7 @@ flowchart LR
     subgraph PC["This PC"]
         Web["Web app<br/>Next.js, port 3100<br/>login and interface"]
         Harness["Harness<br/>Mastra, port 4111<br/>agents, tools, memory"]
-        DB[("mastra.db<br/>saved chats")]
+        DB[("mastra_db/mastra.db<br/>saved chats")]
         Strata["Strata, port 8080<br/>language model"]
     end
 
@@ -37,7 +37,12 @@ phuc-chatbot/
 │   │   └── assistant.ts         the general assistant: its prompt, tools and memory
 │   ├── tools/
 │   │   ├── index.ts             tool registry, grouped into sets
-│   │   └── current-time.ts      tells the model the date and time
+│   │   ├── current-time.ts      tells the model the date and time
+│   │   ├── web-search.ts        searches the web (Tavily, Brave or SearXNG)
+│   │   ├── read-web-page.ts     reads a page as clean text
+│   │   └── web-safety.ts        keeps web access off this PC and the local network
+│   ├── browser/browser.ts       a Chrome the agent can drive (open, click, type, read)
+│   ├── workspace/workspace.ts   the folder where the agent reads, edits and runs code
 │   ├── model/local-model.ts     the connection to Strata
 │   ├── memory/conversation-memory.ts   how much an agent remembers
 │   ├── storage/storage.ts       the database file
@@ -47,9 +52,12 @@ phuc-chatbot/
 ├── web/src/                     THE WEB APP
 │   ├── app/                     pages and API routes (the folder path is the URL)
 │   ├── components/              the interface, runs in the browser
-│   ├── server/                  login, limits and the link to the harness, never sent to the browser
-│   └── shared/                  types used on both sides
+│   └── server/                  login, limits and the link to the harness, never sent to the browser
 │
+├── cli/                         THE TERMINAL APP (the phuc command), see 10-cli.md
+├── shared/                      @phuc/shared: types, API client and chat logic used by web/ and cli/
+│
+├── workspace/                   where the agent works on code by default, not in git
 ├── scripts/                     tests that run against the live servers
 ├── docs/                        these guides
 ├── .env                         your settings and secrets, not in git

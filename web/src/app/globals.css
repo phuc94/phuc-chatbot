@@ -16,6 +16,12 @@
   --code-string: light-dark(#1f6b2c, #9bd49f);
   --code-number: light-dark(#a04400, #f0b27a);
   --code-title: light-dark(#0a56a8, #8fc1f5);
+  /* Basalt console: where an expert is served from */
+  --tier-vram: light-dark(#3d4a52, #c2cad0);
+  --tier-peer: light-dark(#6a52c7, #9a86e0);
+  --tier-cpu: light-dark(#9aa6ae, #5e6a75);
+  --tier-ssd: light-dark(#b07400, #e9c341);
+  --ember: #f2662b;
 }
 
 @theme inline {

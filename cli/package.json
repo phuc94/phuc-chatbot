@@ -1,0 +1,32 @@
+{
+  "name": "@phuc/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Terminal interface for phuc-chatbot",
+  "type": "module",
+  "bin": {
+    "phuc": "bin/phuc.js"
+  },
+  "scripts": {
+    "start": "node bin/phuc.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@phuc/shared": "*",
+    "cli-table3": "^0.6.5",
+    "ink": "^8.0.0",
+    "ink-spinner": "^5.0.0",
+    "ink-text-input": "^6.0.0",
+    "marked": "^18.4.2",
+    "marked-terminal": "^8.0.2",
+    "react": "^19.3.1",
+    "string-width": "^8.3.0",
+    "tsx": "^4.23.16",
+    "wrap-ansi": "^10.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^5.9.3"
+  }
+}

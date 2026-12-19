@@ -59,7 +59,7 @@ The assistant uses `generalTools`, so it has the new tool right away.
 
 Run `npm run dev` and ask: "Use your tool to count the words in: the quick brown fox". The web app shows a line above the answer when a tool was used.
 
-That line says "Used wordCountTool" by default. To show something friendlier, add the registry name to `TOOL_LABELS` in `web/src/components/message.tsx`:
+That line says "Used wordCountTool" by default. To show something friendlier, add the registry name to `TOOL_LABELS` in `shared/src/tools.ts` (the web app and the CLI both use it):
 
 ```ts
 const TOOL_LABELS: Record<string, string> = {
@@ -86,6 +86,6 @@ Then use `tools: writingTools` in that agent, or `{ ...generalTools, ...writingT
 - **Return small results.** Everything a tool returns is added to the prompt and slows the reply.
 - **Use a time limit** for network calls: `fetch(url, { signal: AbortSignal.timeout(10_000) })`.
 - **Put keys in `.env`** and read them through `src/mastra/config/env.ts`.
-- **Be careful with tools that change things.** The model decides when to call a tool, and text it has read can influence that decision. A tool that sends, deletes or pays should ask the user first. See [tool approval](https://mastra.ai/docs/agents/agent-approval) in the Mastra docs. The web app has no approval screen yet.
+- **Be careful with tools that change things.** The model decides when to call a tool, and text it has read can influence that decision. A tool that sends, deletes or pays should ask the user first. Add `requireApproval: true` to `createTool` (see [tool approval](https://mastra.ai/docs/agents/agent-approval)): the web app then shows a card with the tool's input and waits for **Allow** or **Decline**. To give the card a clear title and preview, add the tool to `describeApproval()` in `shared/src/tools.ts`.
 
 Next: [6. Memory and storage](06-memory-and-storage.md)

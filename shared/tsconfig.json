@@ -1,0 +1,16 @@
+{
+  // Only the standard library and the Web APIs that both browsers and Node have (fetch, streams, crypto).
+  // No Node types, so a Node-only module fails here. check-imports.mjs catches what types cannot.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*"]
+}

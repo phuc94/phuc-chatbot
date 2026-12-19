@@ -11,6 +11,7 @@ dist/
 !.env.example
 
 # Local databases
+mastra_db/
 *.db
 *.db-*
 *.duckdb
@@ -19,3 +20,27 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Where the assistant works on code (WORKSPACE_DIR)
+/workspace/
+
+# Build and test output
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+.turbo/
+*.sqlite
+*.sqlite-*
+
+# Local-only notes and agent settings
+*.local.md
+.claude/settings.local.json
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+desktop.ini

@@ -6,38 +6,10 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ChatEvent, ChatMessage, ThreadDetail, ThreadSummary } from '@/shared/types'
+import { applyEvent, type Chat, EMPTY_CHAT as EMPTY, newMessage, startTurn } from '@phuc/shared/chat-state'
+import type { PermissionMode } from '@phuc/shared/permissions'
+import type { ThinkingEffort, ThreadDetail, ThreadSummary } from '@phuc/shared/types'
 import { api, messageOf, post, readEvents } from './chat-api'
-
-type Chat = {
-  messages: ChatMessage[]
-  status: 'loading' | 'ready' | 'answering'
-  /** True once the server can stop the reply. */
-  canStop: boolean
-  loadError: string
-}
-
-const EMPTY: Chat = { messages: [], status: 'ready', canStop: false, loadError: '' }
-
-const newMessage = (role: ChatMessage['role'], text = ''): ChatMessage => ({
-  id: crypto.randomUUID(),
-  role,
-  text,
-  reasoning: '',
-  tools: [],
-})
-
-function applyEvent(chat: Chat, event: ChatEvent): Chat {
-  if (event.type === 'start') return { ...chat, canStop: true }
-  const reply = { ...chat.messages[chat.messages.length - 1] }
-  if (event.type === 'done') reply.stopped = event.stopped
-  else if (event.type === 'text') reply.text += event.text
-  else if (event.type === 'reasoning') reply.reasoning += event.text
-  else if (event.type === 'tool') reply.tools = [...reply.tools, event.name]
-  else reply.error = event.message
-  const messages = [...chat.messages.slice(0, -1), reply]
-  return event.type === 'done' ? { ...chat, messages, status: 'ready', canStop: false } : { ...chat, messages }
-}
 
 export function useChats(initialThreadId: string | null) {
   const [threads, setThreads] = useState<ThreadSummary[] | null>(null)
@@ -98,23 +70,15 @@ export function useChats(initialThreadId: string | null) {
   )
 
   const send = useCallback(
-    async (id: string, text: string, retry = false) => {
+    async (id: string, text: string, effort: ThinkingEffort, mode: PermissionMode, retry = false) => {
       if (busy.current.has(id)) return
       busy.current.add(id)
-      update(id, (chat) => ({
-        ...EMPTY,
-        status: 'answering',
-        // A retry replaces the failed question and its error.
-        messages: [
-          ...(retry ? chat.messages.slice(0, -2) : chat.messages),
-          newMessage('user', text),
-          newMessage('assistant'),
-        ],
-      }))
+      // A retry replaces the failed question and its error.
+      update(id, (chat) => startTurn(chat, text, retry))
 
       let accepted = false
       try {
-        const response = await post('/api/chat', { threadId: id, message: text })
+        const response = await post('/api/chat', { threadId: id, message: text, effort, mode })
         accepted = true
         await readEvents(response, (event) => {
           update(id, (chat) => applyEvent(chat, event))
@@ -179,11 +143,29 @@ export function useChats(initialThreadId: string | null) {
     [update],
   )
 
+  /** The reply continues in the stream that is already open, so this only sends the answer. */
+  const decide = useCallback(
+    async (id: string, toolCallId: string, approved: boolean) => {
+      try {
+        await post('/api/chat/approve', { threadId: id, toolCallId, approved })
+      } catch (error) {
+        window.alert(messageOf(error))
+      }
+    },
+    [],
+  )
+
+  /** A new mode also applies to the reply being written, and answers a waiting approval if it can. */
+  const changeMode = useCallback(async (id: string, mode: PermissionMode) => {
+    if (!busy.current.has(id)) return
+    await post('/api/chat/mode', { threadId: id, mode }).catch(() => {})
+  }, [])
+
   useEffect(() => {
     void refreshThreads()
     if (initialThreadId) void load(initialThreadId)
   }, [initialThreadId, load, refreshThreads])
 
   const fallback: Chat = activeId === initialThreadId ? { ...EMPTY, status: 'loading' } : EMPTY
-  return { threads, threadsError, activeId, chat: chats[activeId] ?? fallback, open, startNew, send, stop, remove }
+  return { threads, threadsError, activeId, chat: chats[activeId] ?? fallback, open, startNew, send, stop, remove, decide, changeMode }
 }

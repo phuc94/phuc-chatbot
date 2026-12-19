@@ -51,6 +51,23 @@ export const assistant = new Agent({
 })
 ```
 
+## Thinking effort
+
+The composer in the web app has a picker for how long the model thinks before it answers. The choice is kept in the browser and sent with each message.
+
+| Picker | Sent to the server as `reasoning_effort` |
+|---|---|
+| None | `none` |
+| Low | `low` |
+| High (default) | `high` |
+| Extra High | `xhigh` |
+
+These are the levels Qwen4 has its own instruction for. Basalt also accepts `medium` and `max`, but Qwen4 has no separate instruction for them.
+
+The path: `web/src/app/api/chat/route.ts` checks the value, `web/src/server/runs.ts` sends it to Mastra in the request context as `thinkingEffort` (also when a run continues after an approval), and the agent's `defaultOptions` turn it into provider options with `thinkingOptions()` from `src/mastra/model/local-model.ts`. The OpenAI-compatible client sends those as `reasoning_effort` on every model call of the reply.
+
+Qwen4 puts the effort before the system prompt, so changing it in the middle of a chat makes the server read the whole chat again: the next reply starts later. Another agent that should follow the picker needs the same `defaultOptions` line.
+
 ## How Strata behaves
 
 - **Thinking** arrives separately from the answer, so the web app can hide it. The model does not think before every reply.

@@ -1,4 +1,5 @@
-import type { ThreadSummary } from '@/shared/types'
+import Link from 'next/link'
+import type { ThreadSummary } from '@phuc/shared/types'
 import { Icon } from './icons'
 
 type Props = {
@@ -72,6 +73,9 @@ export function Sidebar({ threads, error, activeId, open, onClose, onNew, onOpen
         </ul>
 
         <div className="border-t border-line p-3">
+          <Link href="/basalt" className="flex h-10 w-full items-center rounded-lg px-2 text-sm hover:bg-raised">
+            Basalt console
+          </Link>
           <button type="button" onClick={onLogout} className="h-10 w-full rounded-lg px-2 text-left text-sm hover:bg-raised">
             Sign out
           </button>

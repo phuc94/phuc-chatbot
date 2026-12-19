@@ -1,8 +1,8 @@
 import { fail, withSession } from '@/server/http'
-import { isThreadId } from '@/shared/ids'
+import { isThreadId } from '@phuc/shared/ids'
 import { deleteThread, listMessages, threadState } from '@/server/threads'
 import { activeRun, stopRun } from '@/server/runs'
-import type { ThreadDetail } from '@/shared/types'
+import type { ThreadDetail } from '@phuc/shared/types'
 
 type Context = RouteContext<'/api/threads/[id]'>
 
@@ -17,9 +17,12 @@ export const GET = withSession(async (_request, context: Context) => {
 
   const run = activeRun(id)
   const messages = await listMessages(id)
-  // Mastra saves a turn when it ends, but drop the question here in case it is already stored.
-  const last = messages.at(-1)
-  if (run && last?.role === 'user' && last.text === run.question) messages.pop()
+  // The turn in progress is replayed from the run, so drop what Mastra has already stored of it: the
+  // question, and the partial reply it saves while waiting for an approval.
+  if (run) {
+    const start = messages.findLastIndex((m) => m.role === 'user' && m.text === run.question)
+    if (start !== -1) messages.splice(start)
+  }
   return Response.json({ messages, pending: run?.question ?? null } satisfies ThreadDetail)
 })
 

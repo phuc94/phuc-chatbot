@@ -1,16 +1,19 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { ThreadSummary } from '@/shared/types'
+import type { ThreadSummary } from '@phuc/shared/types'
 import { Composer } from './composer'
 import { Icon } from './icons'
 import { Message } from './message'
 import { Sidebar } from './sidebar'
 import { useChats } from './use-chats'
+import { usePermissionMode, useThinkingEffort } from './use-thinking-effort'
 
 export function ChatApp({ initialThreadId }: { initialThreadId: string | null }) {
-  const { threads, threadsError, activeId, chat, open, startNew, send, stop, remove } = useChats(initialThreadId)
+  const { threads, threadsError, activeId, chat, open, startNew, send, stop, remove, decide, changeMode } = useChats(initialThreadId)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [effort, setEffort] = useThinkingEffort()
+  const [mode, setMode] = usePermissionMode()
   const scroller = useRef<HTMLDivElement>(null)
   const stickToEnd = useRef(true)
 
@@ -98,7 +101,8 @@ export function ChatApp({ initialThreadId }: { initialThreadId: string | null })
                   key={message.id}
                   message={message}
                   live={answering && last}
-                  onRetry={canRetry ? () => void send(activeId, question.text, true) : undefined}
+                  onRetry={canRetry ? () => void send(activeId, question.text, effort, mode, true) : undefined}
+                  onDecide={(toolCallId, approved) => void decide(activeId, toolCallId, approved)}
                 />
               )
             })}
@@ -118,9 +122,16 @@ export function ChatApp({ initialThreadId }: { initialThreadId: string | null })
             key={activeId}
             answering={answering || chat.status === 'loading'}
             canStop={chat.canStop}
+            effort={effort}
+            onEffortChange={setEffort}
+            mode={mode}
+            onModeChange={(next) => {
+              setMode(next)
+              void changeMode(activeId, next)
+            }}
             onSend={(text) => {
               stickToEnd.current = true
-              void send(activeId, text)
+              void send(activeId, text, effort, mode)
             }}
             onStop={() => void stop(activeId)}
           />

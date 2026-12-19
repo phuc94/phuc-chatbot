@@ -6,9 +6,16 @@ import type { NextConfig } from 'next'
 const envFile = join(import.meta.dirname, '..', '.env')
 if (existsSync(envFile)) process.loadEnvFile(envFile)
 
+// npm workspaces install packages in the project folder and link @phuc/shared from shared/, so Next.js must see
+// the whole project, not only web/.
+const projectRoot = join(import.meta.dirname, '..')
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  turbopack: { root: import.meta.dirname },
+  // @phuc/shared is TypeScript source, compiled together with the app.
+  transpilePackages: ['@phuc/shared'],
+  turbopack: { root: projectRoot },
+  outputFileTracingRoot: projectRoot,
   async headers() {
     return [
       {

@@ -3,7 +3,7 @@
  * Also turns Mastra's stored message format into the simple one the interface uses.
  */
 import 'server-only'
-import type { ChatMessage, ThreadSummary } from '@/shared/types'
+import type { ChatMessage, ThreadSummary } from '@phuc/shared/types'
 import { AGENT_ID, harness, RESOURCE_ID } from './harness-client'
 
 const thread = (threadId: string) => harness.getMemoryThread({ threadId, agentId: AGENT_ID })
@@ -58,8 +58,14 @@ export async function listMessages(threadId: string): Promise<ChatMessage[]> {
   return (messages as StoredMessage[]).flatMap((message) => {
     if (message.role !== 'user' && message.role !== 'assistant') return []
     const result: ChatMessage = { id: message.id, role: message.role, text: '', reasoning: '', tools: [] }
+    let toolSinceText = false
     for (const part of message.content.parts) {
-      if (part.type === 'text') result.text += part.text ?? ''
+      if (part.type === 'text' && part.text) {
+        // Text from before and after a tool call, kept apart as in the live reply.
+        result.text += (toolSinceText && result.text ? '\n\n' : '') + part.text
+        toolSinceText = false
+      }
+      if (part.type === 'tool-invocation') toolSinceText = true
       if (part.type === 'reasoning') result.reasoning += part.reasoning ?? ''
       if (part.type === 'tool-invocation') result.tools.push(part.toolInvocation?.toolName ?? 'tool')
       if (part.type === 'error') result.error = 'This reply failed.'

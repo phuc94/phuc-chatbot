@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { ChatApp } from '@/components/chat-app'
-import { isThreadId } from '@/shared/ids'
+import { isThreadId } from '@phuc/shared/ids'
 import { hasSession } from '@/server/session'
 
 export default async function Home({ searchParams }: PageProps<'/'>) {

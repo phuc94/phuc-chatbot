@@ -4,7 +4,7 @@
  * A missing required setting stops the start with a clear message, rather than failing on the first chat.
  * Every variable is described in docs/03-configuration.md.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 function required(name: string): string {
@@ -29,11 +29,18 @@ function projectRoot(): string {
   return dir
 }
 
-/** Resolves `file:./x.db` against the project folder. Absolute paths and remote URLs stay as they are. */
+/**
+ * Resolves `file:./mastra_db/x.db` against the project folder and creates the folder, because libSQL
+ * does not create missing folders. Absolute paths and remote URLs stay as they are.
+ */
 function databaseUrl(url: string): string {
   if (!url.startsWith('file:.')) return url
-  return `file:${resolve(projectRoot(), url.slice('file:'.length)).replaceAll('\\', '/')}`
+  const file = resolve(projectRoot(), url.slice('file:'.length))
+  mkdirSync(dirname(file), { recursive: true })
+  return `file:${file.replaceAll('\\', '/')}`
 }
+
+const optional = (name: string) => process.env[name]?.trim() || undefined
 
 export const env = {
   llmBaseUrl: required('LLM_BASE_URL'),
@@ -42,4 +49,19 @@ export const env = {
   databaseUrl: databaseUrl(required('DATABASE_URL')),
   host: process.env.HOST?.trim() || '127.0.0.1',
   port: Number(process.env.PORT) || 4111,
+
+  // Web tools (docs/03-configuration.md). Web search works once one search provider is set.
+  tavilyApiKey: optional('TAVILY_API_KEY'),
+  braveApiKey: optional('BRAVE_API_KEY'),
+  searxngUrl: optional('SEARXNG_URL'),
+  /** Chrome or Edge for the browser tools. Empty: Playwright's Chromium, then the installed Chrome or Edge. */
+  browserExecutablePath: optional('BROWSER_EXECUTABLE_PATH'),
+  /** `false` shows the browser window, to watch what the assistant does. */
+  browserHeadless: process.env.BROWSER_HEADLESS?.trim().toLowerCase() !== 'false',
+
+  // Code workspace (docs/03-configuration.md).
+  /** The folder the agent reads, edits and runs code in. Relative paths start at the project folder. */
+  workspaceDir: resolve(projectRoot(), optional('WORKSPACE_DIR') ?? 'workspace'),
+  /** `false` lets the agent edit files and run commands without asking. Only for a folder you can lose. */
+  workspaceApproval: process.env.WORKSPACE_APPROVAL?.trim().toLowerCase() !== 'false',
 }
